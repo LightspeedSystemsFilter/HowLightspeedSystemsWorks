@@ -730,14 +730,13 @@
   function me(t, e) {
     if (!t || !t.faviconImg) return;
     var n = t.faviconImg;
-    if (!de(e).length) {
+    var _mh = hostOf(e);
+    if (!_mh) {
       n.style.display = "none";
       return;
     }
-    n.style.display = "block";
-    Pe(n, e, function() {
-      n.style.display = "none";
-    });
+    n.style.display = "none";
+    favUrl(_mh).then(function(u) { if (u) { n.src = u; n.style.display = "block"; } else { n.style.display = "none"; } });
   }
   function _(t) {
     var e = /^http:\/\//i.test(t) ? "fa-lock-open" : "fa-lock";
@@ -759,6 +758,34 @@
     }
     await i.init();
     return i;
+  }
+  var _favT = null, _favP = null, _favCache = {};
+  function hostOf(t) { try { if (!/^https?:\/\//i.test(t)) return ""; return new URL(t).host || ""; } catch (e) { return ""; } }
+  async function favClient() {
+    if (_favT) return _favT;
+    if (!_favP) _favP = (async function() {
+      var T = new (await import(zkBASE + "assets2026/Oab32X7.js")).Ep082Transport({ w: j });
+      await T.init(); _favT = T; return T;
+    })().catch(function(e) { _favP = null; throw e; });
+    return _favP;
+  }
+  async function favUrl(host) {
+    if (!host) return null;
+    if (_favCache[host]) return _favCache[host];
+    var src = "https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=64&url=http://" + encodeURIComponent(host);
+    var work = (async function() {
+      var T = await favClient();
+      var r = await T.client.fetch(src, { method: "GET", headers: {}, redirect: "manual" });
+      if (!r || !r.ok) return null;
+      var ab = await r.arrayBuffer();
+      if (!ab || ab.byteLength < 1) return null;
+      var ct = (r.headers && r.headers.get && r.headers.get("content-type")) || "image/png";
+      return URL.createObjectURL(new Blob([ab], { type: ct }));
+    })().catch(function() { return null; });
+    var timeout = new Promise(function(res) { setTimeout(function() { res(null); }, 8000); });
+    var u = await Promise.race([work, timeout]);
+    if (u) _favCache[host] = u;
+    return u;
   }
   var engKey = "zkeng";
   var ENGINE = localStorage.getItem(engKey) || "v3";
@@ -1155,21 +1182,20 @@
       a.title = P(r.url);
       var s = document.createElement("div");
       s.className = "yyaep";
-      var gf = de(r.url);
-      if (gf.length) {
-        var m = document.createElement("img");
-        m.src = gf[0];
-        m.alt = P(r.name);
-        m.onerror = function() {
-          var fb = document.createElement("i");
-          fb.className = r.icon || "fa-solid fa-globe";
-          if (m.parentNode) m.parentNode.replaceChild(fb, m);
-        };
-        s.appendChild(m);
-      } else {
-        var f = document.createElement("i");
-        f.className = r.icon || "fa-solid fa-globe";
-        s.appendChild(f);
+      var _fb = document.createElement("i");
+      _fb.className = r.icon || "fa-solid fa-globe";
+      s.appendChild(_fb);
+      var _fh = hostOf(r.url);
+      if (_fh) {
+        favUrl(_fh).then(function(u) {
+          if (u && _fb.parentNode) {
+            var m = document.createElement("img");
+            m.alt = P(r.name);
+            m.onerror = function() {};
+            m.src = u;
+            _fb.parentNode.replaceChild(m, _fb);
+          }
+        });
       }
       var o = document.createElement("div");
       o.className = "irf6u";
