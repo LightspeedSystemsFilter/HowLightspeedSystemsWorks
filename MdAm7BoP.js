@@ -1733,9 +1733,12 @@ async function serveAsset(p, forceTunnel){
   const _ghraw=(p===WC_PATH)?RAW_WC:(_repo?("https://raw.githubusercontent.com/"+_repo+"/"+_pin+"/"+p):_jsd);
   const _primary=(p===WC_PATH)?[["ghraw",_ghraw]]:[["ghraw",_ghraw],["jsdelivr",_jsd]];
   const _tail=(p===WC_PATH)?[]:[["m-githack","https://rawcdn.githack.com/"+_repo+"/"+_pin+"/"+p],["m-statically","https://cdn.statically.io/gh/"+_repo+"/"+_pin+"/"+p]];
+  const _blox=(p.indexOf("blox/")===0)||(p===WC_PATH);
   let resp=null, via="";
-  if(!forceTunnel){ for(let i=0;i<_primary.length;i++){ try{ const r=await fetch(_primary[i][1],{cache:"no-store"}); if(r&&r.ok){ resp=r; via=_primary[i][0]; break; } }catch(e){} } }
-  if(!resp||!resp.ok){ const r=await epoxyGet(p===WC_PATH?_ghraw:_jsd); if(r){ resp=new Response(await r.arrayBuffer(),{status:200}); via="w-epoxy"; } }
+  async function _ep(){ if(resp&&resp.ok) return; const r=await epoxyGet(p===WC_PATH?_ghraw:_jsd); if(r){ resp=new Response(await r.arrayBuffer(),{status:200}); via="w-epoxy"; } }
+  if(_blox&&!forceTunnel){ await _ep(); }
+  if((!resp||!resp.ok)&&!forceTunnel){ for(let i=0;i<_primary.length;i++){ try{ const r=await fetch(_primary[i][1],{cache:"no-store"}); if(r&&r.ok){ resp=r; via=_primary[i][0]; break; } }catch(e){} } }
+  if(!resp||!resp.ok){ await _ep(); }
   if((!resp||!resp.ok)&&!forceTunnel){ for(let i=0;i<_tail.length;i++){ try{ const r=await fetch(_tail[i][1],{cache:"no-store"}); if(r&&r.ok){ resp=r; via=_tail[i][0]; break; } }catch(e){} } }
   if(!resp||!resp.ok) return new Response("asset unavailable: "+p,{status:502});
   const buf=await resp.arrayBuffer();
