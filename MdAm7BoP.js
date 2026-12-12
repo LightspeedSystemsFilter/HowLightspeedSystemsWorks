@@ -1702,7 +1702,7 @@ function decodeHosts(d){ if(!d) return []; return d.split("~").map(t=>t.split(""
 let WHOSTS = decodeHosts(STOCK_WJSON.d).map(h=>"wss://"+h+"/api/");
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
-self.addEventListener("message", (e) => { if (e.data === "keepalive") e.waitUntil(new Promise(r => setTimeout(r, 25000))); });
+self.addEventListener("message", (e) => { if (e.data === "keepalive") return; });
 async function sriOk(buf, want){ if(!want) return true; const [alg,b64]=want.split("-"); const map={sha256:"SHA-256",sha384:"SHA-384",sha512:"SHA-512"}; const d=await crypto.subtle.digest(map[alg]||"SHA-384",buf); let s="";const u=new Uint8Array(d);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]); return btoa(s)===b64; }
 let _transport=null;
 async function epoxyGet(absUrl){
