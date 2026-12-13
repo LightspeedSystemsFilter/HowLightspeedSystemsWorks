@@ -727,6 +727,7 @@
   function closeModal(){$("#modal").classList.remove("show");qEl.focus()}
   $("#m-close").addEventListener("click",closeModal);
   $("#dc-link").addEventListener("click",function(e){e.preventDefault();openProxy("https://discord.gg/33fPjXZPd")});
+  window.addEventListener("message",function(e){if(e.data&&e.data.zaka==="open-account"){var ok=false;try{ok=e.origin===location.origin||(window.zkApps&&e.origin===new URL(window.zkApps).origin)}catch(z){}if(ok)openApp("/account.html",1)}});
   $("#modal").addEventListener("click",function(e){if(e.target===$("#modal"))closeModal()});
 
   var PK="pk8w3nx2q",PU="pu5v9mz1x";
