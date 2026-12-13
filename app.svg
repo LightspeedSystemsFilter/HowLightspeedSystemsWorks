@@ -692,6 +692,7 @@ try{if(/xml/i.test(document.contentType||"")){document.createElement=function(t)
     return n;
   }
   setInterval(function(){try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.active&&r.active.postMessage("keepalive")})})}catch(e){}},15000);
+  (function(){if(!("serviceWorker" in navigator))return;var zkb=location.pathname.replace(/[^/]*$/,"");var busy=false;function recover(){try{document.querySelectorAll("iframe.pframe").forEach(function(f){if(f.src&&(f.src.indexOf("/TxRQenir/")>-1||f.src.indexOf("/zv1/")>-1)){try{f.src=f.src}catch(e){}}})}catch(e){}}async function watchdog(){if(busy)return;busy=true;try{var ok=false;try{var r=await fetch(zkb+"sw-ping?"+Date.now(),{cache:"no-store"});ok=!!(r&&r.ok)}catch(e){ok=false}if(!ok||!navigator.serviceWorker.controller){try{await navigator.serviceWorker.register(zkb+"MdAm7BoP.js",{scope:zkb,type:"module",updateViaCache:"none"});await navigator.serviceWorker.ready}catch(e){}recover()}}catch(e){}finally{busy=false}}setInterval(watchdog,5000);})();
 
   var _frame=null,_proxied=false;
   var tabs=[],_act=0,_tc=0;
