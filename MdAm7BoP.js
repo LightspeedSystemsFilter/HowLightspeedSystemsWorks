@@ -2453,7 +2453,7 @@ function mirrorsFor(p){
   ];
 }
 async function serveAsset(p, forceTunnel){
-  const cache=await caches.open("app2026-v7");
+  const cache=await caches.open("app2026-v8");
   const key="/__a/"+p;
   if(!forceTunnel){ const hit=await cache.match(key); if(hit) return hit; }
   let _repo="",_pin="";
@@ -2474,7 +2474,6 @@ async function serveAsset(p, forceTunnel){
   if(!(await sriOk(buf,SRI[p]))) return new Response("SRI mismatch: "+p,{status:409});
   const ext=(p.split(".").pop()||"").toLowerCase();
   const h={"Content-Type":CT[ext]||"application/octet-stream","X-Asset-Source":via,"Cross-Origin-Resource-Policy":"cross-origin"};
-  if(p.startsWith("blox/") && p.endsWith(".html")){ h["Cross-Origin-Opener-Policy"]="same-origin"; h["Cross-Origin-Embedder-Policy"]="require-corp"; }
   const out=new Response(buf,{status:200,headers:h});
   if(!forceTunnel) cache.put(key,out.clone());
   return out;
