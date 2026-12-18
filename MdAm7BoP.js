@@ -2453,7 +2453,7 @@ function mirrorsFor(p){
   ];
 }
 async function serveAsset(p, forceTunnel){
-  const cache=await caches.open("app2026-v6");
+  const cache=await caches.open("app2026-v7");
   const key="/__a/"+p;
   if(!forceTunnel){ const hit=await cache.match(key); if(hit) return hit; }
   let _repo="",_pin="";
