@@ -707,7 +707,7 @@ return {wrap:wrap,lookup:lookup}
     var e=window.$__476557Utils; if(!e) return [];
     var n=[]; function T(u){try{openProxy(String(u))}catch(x){}}
     try{
-      if(window.webbloxLaunch&&e.ManagedPlugin){try{n.push(window.webbloxLaunch.create(e.ManagedPlugin,"/blox/"))}catch(a){}}
+      if(window.webbloxLaunch&&e.ManagedPlugin){try{n.push(window.webbloxLaunch.create(e.ManagedPlugin,zkBASE+"blox/"))}catch(a){}}
       if(e.ManagedPlugin){var SV=class extends e.ManagedPlugin{constructor(){super("skip-view-transitions",[])}install(x){super.install(x);this.tap(x.hooks.init.post,function(c){c.client.Proxy("Document.prototype.startViewTransition",{apply:function(i){var l=i.call();if(l&&l.skipTransition)l.skipTransition();i.return(l)}})})}};try{n.push(new SV())}catch(a){}}
       if(e.HttpCachePlugin)n.push(new e.HttpCachePlugin());
       if(e.EventHandlerPlugin)n.push(new e.EventHandlerPlugin());
