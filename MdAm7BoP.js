@@ -2289,6 +2289,19 @@ const initRtls = __wbg_init;
 const te = new TextEncoder();
 function clog(m){ try{ if(globalThis.__CTLSLOG) console.log(m); }catch(e){} }
 function concat(...a){let n=0;for(const x of a)n+=x.length;const o=new Uint8Array(n);let i=0;for(const x of a){o.set(x,i);i+=x.length}return o}
+function rtlsDechunk(u8){
+  const dec=new TextDecoder(); const out=[]; let i=0; const n=u8.length;
+  while(i<n){
+    let j=i; while(j+1<n && !(u8[j]===13 && u8[j+1]===10)) j++;
+    if(j+1>=n) break;
+    const sz=parseInt(dec.decode(u8.subarray(i,j)).trim().split(';')[0],16);
+    if(isNaN(sz)){ if(out.length===0) return u8; break; }
+    i=j+2; if(sz===0) break;
+    if(i+sz>n){ out.push(u8.subarray(i,n)); break; }
+    out.push(u8.subarray(i,i+sz)); i+=sz+2;
+  }
+  return concat(...out);
+}
 
 let _wasmReady=null;
 function loadWasm(){ if(!_wasmReady) _wasmReady=initRtls(__ZRW()); return _wasmReady; }
@@ -2353,9 +2366,12 @@ class RtlsTransport {
       if(co.conn.stream_done(id)){ co.conn.finalize(id);
         const hf=co.conn.stream_headers(id); const hdrs=[]; for(let i=0;i<hf.length;i+=2) hdrs.push([hf[i],hf[i+1]]);
         const bb=co.conn.stream_body(id);
-        const buf=bb.buffer.slice(bb.byteOffset, bb.byteOffset+bb.byteLength);
+        let _u8=new Uint8Array(bb.buffer.slice(bb.byteOffset, bb.byteOffset+bb.byteLength));
         const status=co.conn.stream_status(id);
         co.conn.stream_free(id); co.streams.delete(id);
+        const _te=(hdrs.find(h=>String(h[0]).toLowerCase()==='transfer-encoding')||[])[1];
+        if(_te && /chunked/i.test(_te)){ _u8=rtlsDechunk(_u8); for(let k=hdrs.length-1;k>=0;k--) if(String(hdrs[k][0]).toLowerCase()==='transfer-encoding') hdrs.splice(k,1); }
+        const buf=_u8.buffer.slice(_u8.byteOffset, _u8.byteOffset+_u8.byteLength);
         waiter.resolve({ body: buf, headers: hdrs, status, statusText:'' });
       } else if(co.conn.stream_failed(id)){
         co.conn.stream_free(id); co.streams.delete(id);
@@ -2404,6 +2420,7 @@ class RtlsTransport {
   }
 
   async request(remote, method, body, headers, signal){
+    headers=(headers||[]).filter(h=>String(h[0]).toLowerCase()!=="accept-encoding"); headers.push(["accept-encoding","identity"]);
     const _t0=Date.now(), _lg=globalThis.__CTLSLOG;
     const host=remote.hostname;
     const port=remote.port?parseInt(remote.port):(remote.protocol==='http:'?80:443);
