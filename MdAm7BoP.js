@@ -1755,7 +1755,7 @@ const CDN_SW = "\"use strict\";\nvar CACHE = \"zgcdn-v4\";\nvar pref = null;\n\n
 const CT = { js:"application/javascript; charset=utf-8", mjs:"application/javascript; charset=utf-8", css:"text/css; charset=utf-8", wasm:"application/wasm", svg:"image/svg+xml", ttf:"font/ttf", png:"image/png", json:"application/json", html:"text/html; charset=utf-8", txt:"text/plain; charset=utf-8" };
 const blockedKeywords = _c.theBadKeywords;
 const passthroughPatterns = [/education\/\/g(?:@|%40)mez/i];
-const EXTRA = ["w.json","base.json",WC_PATH];
+const EXTRA = ["w.json","base.json",WC_PATH,"blox/wisp-udp.js"];
 const LOCAL = ["","index.html","index.xml","tutorials.html","tutorials.xml","MdAm7BoP.js","CNAME","robots.txt","favicon.ico"];
 function decodeHosts(d){ if(!d) return []; return d.split("~").map(t=>t.split("").reverse().join("").split("_").join(".")).filter(h=>h&&h.indexOf(".")>0); }
 let WHOSTS = decodeHosts(STOCK_WJSON.d).map(h=>"wss://"+h+"/api/");
@@ -2453,7 +2453,8 @@ function mirrorsFor(p){
   ];
 }
 async function serveAsset(p, forceTunnel){
-  const cache=await caches.open("app2026-v8");
+  if(p==="blox/wisp-udp.js") p="blox/wsp-udp.js";
+  const cache=await caches.open("app2026-v9");
   const key="/__a/"+p;
   if(!forceTunnel){ const hit=await cache.match(key); if(hit) return hit; }
   let _repo="",_pin="";
